@@ -1,60 +1,73 @@
-graph {
+graph Brain {
+  layout=twopi;
+  root="Side Projects";
+
   graph [
-    layout=twopi
-    root="Brainstorming Repo"
-    ranksep=1.35
-    overlap=false
-    splines=true
-    bgcolor="transparent"
+    bgcolor="transparent",
+    overlap=false,
+    splines=true,
+    ranksep=2.2,
+    outputorder=edgesfirst
   ];
 
   node [
-    shape=box
-    style="rounded,filled"
-    fontname="DejaVu Sans"
-    fontsize=13
-    margin="0.16,0.10"
-    color="#9aa6b2"
-    penwidth=1.2
-    fillcolor="#f8fafc"
-    fontcolor="#243041"
+    shape=box,
+    style="rounded,filled",
+    fontname="Arial",
+    fontsize=13,
+    margin="0.16,0.10",
+    color="${UNTAGGED_BORDER}",
+    fillcolor="transparent",
+    fontcolor="${UNTAGGED_TEXT}"
   ];
 
   edge [
-    color="#b6c0cc"
-    penwidth=1.3
+    color="${EDGE_COLOR}",
+    penwidth=1.4
   ];
 
-  "Brainstorming Repo" [
-    fillcolor="#dbeafe"
-    color="#2563eb"
-    penwidth=2
-    fontsize=16
+  // Root: indigo accent badge (same both themes).
+  "Side Projects" [
+    penwidth=2.2,
+    fontsize=17,
+    color="#818cf899",
+    fillcolor="#818cf833",
+    fontcolor="#818cf8"
   ];
 
-  "Ideas" [fillcolor="#eef6ff"];
-  "Projects" [fillcolor="#ecfdf5"];
-  "Questions" [fillcolor="#fff7ed"];
-  "References" [fillcolor="#f5f3ff"];
+  // Status badges. Pattern: fill = color-400 @ 10%, border = color-400 @ 20-30%, text = color-400.
+  // Hardcoded because identical across themes - the page bg shows through the alpha.
+  "blog redesign (in-progress)"  [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
+  "personal site (stable)"       [color="#4ade8033", fillcolor="#4ade801a", fontcolor="#4ade80"];
+  "newsletter (idea)"            [color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"];
 
-  "Brainstorming Repo" -- "Ideas";
-  "Brainstorming Repo" -- "Projects";
-  "Brainstorming Repo" -- "Questions";
-  "Brainstorming Repo" -- "References";
+  "git-buddy (stable)"           [color="#4ade8033", fillcolor="#4ade801a", fontcolor="#4ade80"];
+  "todo-tui (in-progress)"       [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
+  "shell-prompt (blocked)"       [color="#f8717133", fillcolor="#f871711a", fontcolor="#f87171"];
 
-  "Ideas" -- "Feature Notes";
-  "Ideas" -- "Sketches";
-  "Ideas" -- "What Ifs";
+  "habit tracker (idea)"         [color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"];
+  "expense scan (archived)"      [color="#9ca3af33", fillcolor="#9ca3af1a", fontcolor="#9ca3af"];
 
-  "Projects" -- "Roadmap";
-  "Projects" -- "Prototypes";
-  "Projects" -- "Ship List";
+  "Hardware (in-progress)"       [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
+  "esp32 sensor (idea)"          [color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"];
+  "keyboard build (in-progress)" [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
 
-  "Questions" -- "Open Problems";
-  "Questions" -- "Research Leads";
-  "Questions" -- "Decisions";
+  // Tree.
+  "Side Projects" -- "Web";
+  "Web" -- "blog redesign (in-progress)";
+  "Web" -- "personal site (stable)";
+  "Web" -- "newsletter (idea)";
 
-  "References" -- "Articles";
-  "References" -- "Docs";
-  "References" -- "Links";
+  "Side Projects" -- "CLI";
+  "CLI" -- "git-buddy (stable)";
+  "CLI" -- "todo-tui (in-progress)";
+  "CLI" -- "shell-prompt (blocked)";
+
+  "Side Projects" -- "Mobile";
+  "Mobile" -- "habit tracker (idea)";
+  "Mobile" -- "expense scan (archived)";
+
+  "Side Projects" -- "Hardware (in-progress)";
+  "Hardware (in-progress)" -- "esp32 sensor (idea)";
+  "Hardware (in-progress)" -- "keyboard build (in-progress)";
 }

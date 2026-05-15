@@ -6,43 +6,32 @@ on:
       - main
     paths:
       - graph.dot
+      - scripts/render-diagram.sh
       - .github/workflows/render-diagram.yml
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: render-diagram-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   render:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
 
-      - name: Install Graphviz
+      - name: Install Graphviz and envsubst
         run: |
           sudo apt-get update
-          sudo apt-get install -y graphviz
+          sudo apt-get install -y --no-install-recommends graphviz gettext-base
 
-      - name: Render graph-light.svg
-        run: dot -Ktwopi -Tsvg graph.dot -o graph-light.svg
-
-      - name: Render graph-dark.svg
-        run: |
-          cp graph-light.svg graph-dark.svg
-          perl -0pi -e '
-            s/#243041/#d8e2ef/g;
-            s/#9aa6b2/#475569/g;
-            s/#b6c0cc/#5b677a/g;
-            s/#f8fafc/#111827/g;
-            s/#dbeafe/#1e3a8a/g;
-            s/#2563eb/#60a5fa/g;
-            s/#eef6ff/#0f2a44/g;
-            s/#ecfdf5/#0f3a2b/g;
-            s/#fff7ed/#3a2412/g;
-            s/#f5f3ff/#2e234d/g;
-          ' graph-dark.svg
+      - name: Render SVGs
+        run: scripts/render-diagram.sh
 
       - name: Commit SVGs if changed
         run: |
