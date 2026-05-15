@@ -6,7 +6,7 @@ Status colors use the "alpha badge" pattern (Tailwind `color-400` at low
 opacity) so one set of hex values reads correctly on both backgrounds.
 
 <p align="left">
-  <!-- <strong>Legend</strong><br> -->
+  <span style="font-size: 16px;">Legend</span><br>
   <img src="./legend.svg" alt="Status legend" width="320">
 </p>
 
