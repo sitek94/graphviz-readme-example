@@ -1,0 +1,42 @@
+name: Render diagram
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - graph.dot
+      - .github/workflows/render-diagram.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repo
+        uses: actions/checkout@v4
+
+      - name: Install Graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz
+
+      - name: Render graph.svg
+        run: dot -Ktwopi -Tsvg graph.dot -o graph.svg
+
+      - name: Commit graph.svg if changed
+        run: |
+          if [ -z "$(git status --porcelain -- graph.svg)" ]; then
+            echo "graph.svg unchanged"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add graph.svg
+          git commit -m "Render graph.svg"
+          git push

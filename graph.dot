@@ -1,0 +1,60 @@
+graph {
+  graph [
+    layout=twopi
+    root="Brainstorming Repo"
+    ranksep=1.35
+    overlap=false
+    splines=true
+    bgcolor="transparent"
+  ];
+
+  node [
+    shape=box
+    style="rounded,filled"
+    fontname="DejaVu Sans"
+    fontsize=13
+    margin="0.16,0.10"
+    color="#9aa6b2"
+    penwidth=1.2
+    fillcolor="#f8fafc"
+    fontcolor="#243041"
+  ];
+
+  edge [
+    color="#b6c0cc"
+    penwidth=1.3
+  ];
+
+  "Brainstorming Repo" [
+    fillcolor="#dbeafe"
+    color="#2563eb"
+    penwidth=2
+    fontsize=16
+  ];
+
+  "Ideas" [fillcolor="#eef6ff"];
+  "Projects" [fillcolor="#ecfdf5"];
+  "Questions" [fillcolor="#fff7ed"];
+  "References" [fillcolor="#f5f3ff"];
+
+  "Brainstorming Repo" -- "Ideas";
+  "Brainstorming Repo" -- "Projects";
+  "Brainstorming Repo" -- "Questions";
+  "Brainstorming Repo" -- "References";
+
+  "Ideas" -- "Feature Notes";
+  "Ideas" -- "Sketches";
+  "Ideas" -- "What Ifs";
+
+  "Projects" -- "Roadmap";
+  "Projects" -- "Prototypes";
+  "Projects" -- "Ship List";
+
+  "Questions" -- "Open Problems";
+  "Questions" -- "Research Leads";
+  "Questions" -- "Decisions";
+
+  "References" -- "Articles";
+  "References" -- "Docs";
+  "References" -- "Links";
+}
