@@ -17,7 +17,28 @@ if ! command -v envsubst >/dev/null 2>&1; then
   exit 1
 fi
 
-vars='${EDGE_COLOR} ${UNTAGGED_BORDER} ${UNTAGGED_TEXT}'
+# ---------- Color atoms ----------
+# Tailwind <color>-400 used as: fill @ 10% alpha, border @ 20-30%, text full.
+# https://tailwindcss.com/docs/colors
+# Alpha hex: 1a=10%, 33=20%, 4d=30%, 99=60%.
+BLUE_BADGE='color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"'
+YELLOW_BADGE='color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"'
+GREEN_BADGE='color="#4ade8033", fillcolor="#4ade801a", fontcolor="#4ade80"'
+RED_BADGE='color="#f8717133", fillcolor="#f871711a", fontcolor="#f87171"'
+GRAY_BADGE='color="#9ca3af33", fillcolor="#9ca3af1a", fontcolor="#9ca3af"'
+INDIGO_BADGE='color="#818cf899", fillcolor="#818cf833", fontcolor="#818cf8"'
+
+# ---------- Semantic mapping (role -> badge) ----------
+ROOT_BADGE="$INDIGO_BADGE"
+IDEA_BADGE="$BLUE_BADGE"
+IN_PROGRESS_BADGE="$YELLOW_BADGE"
+STABLE_BADGE="$GREEN_BADGE"
+BLOCKED_BADGE="$RED_BADGE"
+ARCHIVED_BADGE="$GRAY_BADGE"
+
+export ROOT_BADGE IDEA_BADGE IN_PROGRESS_BADGE STABLE_BADGE BLOCKED_BADGE ARCHIVED_BADGE
+
+vars='${EDGE_COLOR} ${UNTAGGED_BORDER} ${UNTAGGED_TEXT} ${ROOT_BADGE} ${IDEA_BADGE} ${IN_PROGRESS_BADGE} ${STABLE_BADGE} ${BLOCKED_BADGE} ${ARCHIVED_BADGE}'
 
 render() {
   case "$1" in

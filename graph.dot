@@ -26,31 +26,24 @@ graph Brain {
     penwidth=1.4
   ];
 
-  // Root: indigo accent badge (same both themes).
-  "Side Projects" [
-    penwidth=2.2,
-    fontsize=17,
-    color="#818cf899",
-    fillcolor="#818cf833",
-    fontcolor="#818cf8"
-  ];
+  // Root.
+  "Side Projects" [penwidth=2.2, fontsize=17, ${ROOT_BADGE}];
 
-  // Status badges. Pattern: fill = color-400 @ 10%, border = color-400 @ 20-30%, text = color-400.
-  // Hardcoded because identical across themes - the page bg shows through the alpha.
-  "blog redesign (in-progress)"  [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
-  "personal site (stable)"       [color="#4ade8033", fillcolor="#4ade801a", fontcolor="#4ade80"];
-  "newsletter (idea)"            [color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"];
+  // Status badges.
+  "blog redesign (in-progress)"  [${IN_PROGRESS_BADGE}];
+  "personal site (stable)"       [${STABLE_BADGE}];
+  "newsletter (idea)"            [${IDEA_BADGE}];
 
-  "git-buddy (stable)"           [color="#4ade8033", fillcolor="#4ade801a", fontcolor="#4ade80"];
-  "todo-tui (in-progress)"       [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
-  "shell-prompt (blocked)"       [color="#f8717133", fillcolor="#f871711a", fontcolor="#f87171"];
+  "git-buddy (stable)"           [${STABLE_BADGE}];
+  "todo-tui (in-progress)"       [${IN_PROGRESS_BADGE}];
+  "shell-prompt (blocked)"       [${BLOCKED_BADGE}];
 
-  "habit tracker (idea)"         [color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"];
-  "expense scan (archived)"      [color="#9ca3af33", fillcolor="#9ca3af1a", fontcolor="#9ca3af"];
+  "habit tracker (idea)"         [${IDEA_BADGE}];
+  "expense scan (archived)"      [${ARCHIVED_BADGE}];
 
-  "Hardware (in-progress)"       [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
-  "esp32 sensor (idea)"          [color="#60a5fa4d", fillcolor="#60a5fa1a", fontcolor="#60a5fa"];
-  "keyboard build (in-progress)" [color="#facc1533", fillcolor="#facc151a", fontcolor="#eab308"];
+  "Hardware (in-progress)"       [${IN_PROGRESS_BADGE}];
+  "esp32 sensor (idea)"          [${IDEA_BADGE}];
+  "keyboard build (in-progress)" [${IN_PROGRESS_BADGE}];
 
   // Tree.
   "Side Projects" -- "Web";
