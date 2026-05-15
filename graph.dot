@@ -36,7 +36,7 @@ graph Brain {
   "CLI"      [${SIZE_MD}];
   "Mobile"   [${SIZE_MD}];
   "Hardware" [${SIZE_MD}, ${IN_PROGRESS_BADGE}];
-  "Games"    [${SIZE_MD}, ${ARCHIVED_BADGE}];
+  "Games"    [${SIZE_MD}];
   "Data"     [${SIZE_MD}, ${IDEA_BADGE}];
   "Docs"     [${SIZE_MD}];
   "Infra"    [${SIZE_MD}];
