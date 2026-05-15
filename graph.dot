@@ -3,7 +3,7 @@ graph Brain {
   root="Side Projects";
 
   graph [
-    bgcolor="transparent",
+    bgcolor="${BG_COLOR}",
     overlap=false,
     splines=true,
     // ranksep as a list (twopi): inner radius, then ring increments.

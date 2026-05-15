@@ -33,27 +33,33 @@ Preview locally:
 
 ```
 brew install graphviz gettext   # macOS; Ubuntu: graphviz gettext-base
-scripts/render-diagram.sh                          # real SVGs (transparent bg)
-scripts/render-diagram.sh --preview                # + bg baked in for visual review
-scripts/render-diagram.sh --input other.dot        # render a different .dot file
+./render-diagram.sh                           # graph-{light,dark}.svg
+./render-diagram.sh --preview                 # graph-preview-{light,dark}.svg
+./render-diagram.sh --input other.dot --output other
 ```
 
 ## Layout
 
 - `graph.dot` - diagram source; references named variables only.
-- `scripts/render-diagram.sh` - palette, sizes, themes; renders both SVGs.
-- `graph-light.svg`, `graph-dark.svg` - generated.
+- `render-diagram.sh` - palette, sizes, themes, and render modes.
+- `graph-light.svg`, `graph-dark.svg` - generated transparent SVGs.
 - `.github/workflows/render-diagram.yml` - re-renders on push.
 
 ## How rendering works
 
-Two layers of variables in the script:
+The script keeps three concerns separate:
+
+- Shared atoms and roles: sizes, colors, and status mappings.
+- Theme variables: edge, border, and neutral text colors.
+- Render mode: transparent README SVGs or preview SVGs with baked backgrounds.
+
+`graph.dot` only references named variables. Recolor a status by changing its
+role mapping. Swap a Tailwind base color by editing the atom.
+
+Two layers of shared variables:
 
 - **Atoms** (`BLUE_BADGE`, `SIZE_LG`, ...) - underlying values.
 - **Roles** (`IDEA_BADGE=$BLUE_BADGE`, ...) - which atom each role uses.
-
-`graph.dot` references roles. Recolor a status: change its mapping. Swap a
-Tailwind base color: edit the atom.
 
 Three values vary per theme:
 
@@ -115,6 +121,6 @@ the render.
 
 - **Branch protection on `main`** blocks the bot's direct push. Either
   allow GitHub Actions to bypass, or use a PR-creating action.
-- **Local previews.** Run `scripts/render-diagram.sh --preview` to
-  produce `*-preview-{light,dark}.svg` with the page bg baked in. These
-  are gitignored.
+- **Local previews.** Run `./render-diagram.sh --preview` to produce
+  `*-preview-{light,dark}.svg` with the page bg baked in. These are
+  gitignored and the real SVGs are left alone.

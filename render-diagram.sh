@@ -1,35 +1,46 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 usage() {
   cat <<EOF
 Usage: $(basename "$0") [--input FILE] [--output PREFIX] [--preview]
 
-Renders FILE (default: graph.dot) to PREFIX-light.svg and PREFIX-dark.svg.
-PREFIX defaults to FILE's name without the .dot extension.
+Renders FILE (default: graph.dot next to this script) to
+PREFIX-light.svg and PREFIX-dark.svg. PREFIX defaults to FILE
+without the .dot extension. Relative paths resolve against cwd.
 
-  --preview    also render PREFIX-preview-{light,dark}.svg with the page
-               background baked in (white / #0d1117) for visual inspection.
+  --preview    instead, render PREFIX-preview-{light,dark}.svg with
+               the page background baked in (white / #0d1117) for
+               local visual inspection. Real SVGs are not touched.
 EOF
 }
 
 preview=0
-input="graph.dot"
+input="$script_dir/graph.dot"
 output=""
+
+need_value() {
+  [ $# -ge 2 ] || { echo "$1 requires a value" >&2; exit 1; }
+}
 
 while [ $# -gt 0 ]; do
   case "$1" in
     --preview) preview=1; shift ;;
-    --input)   input="$2";  shift 2 ;;
-    --output)  output="$2"; shift 2 ;;
+    --input)   need_value "$@"; input="$2";  shift 2 ;;
+    --output)  need_value "$@"; output="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
-    *)         echo "Unknown arg: $1"; usage; exit 1 ;;
+    *)         echo "Unknown arg: $1" >&2; usage >&2; exit 1 ;;
   esac
 done
 
 [ -z "$output" ] && output="${input%.dot}"
+
+if [ ! -f "$input" ]; then
+  echo "Input file not found: $input" >&2
+  exit 1
+fi
 
 if ! command -v dot >/dev/null 2>&1; then
   echo "Missing graphviz. Install:"
@@ -72,10 +83,12 @@ ARCHIVED_BADGE="$GRAY_BADGE"
 export SIZE_LG SIZE_MD
 export ROOT_BADGE IDEA_BADGE IN_PROGRESS_BADGE STABLE_BADGE BLOCKED_BADGE ARCHIVED_BADGE
 
-vars='${EDGE_COLOR} ${DEFAULT_BORDER} ${DEFAULT_TEXT} ${SIZE_LG} ${SIZE_MD} ${ROOT_BADGE} ${IDEA_BADGE} ${IN_PROGRESS_BADGE} ${STABLE_BADGE} ${BLOCKED_BADGE} ${ARCHIVED_BADGE}'
+# Variable allowlist for envsubst; unknown placeholders pass through to dot.
+atoms=(BG_COLOR EDGE_COLOR DEFAULT_BORDER DEFAULT_TEXT SIZE_LG SIZE_MD ROOT_BADGE IDEA_BADGE IN_PROGRESS_BADGE STABLE_BADGE BLOCKED_BADGE ARCHIVED_BADGE)
+vars=$(printf '${%s} ' "${atoms[@]}")
 
-render() {
-  local theme="$1" bg="${2:-transparent}"
+set_theme_vars() {
+  local theme="$1"
 
   case "$theme" in
     light)
@@ -89,22 +102,29 @@ render() {
              DEFAULT_TEXT="#ffffff"
       ;;
     *)
-      echo "Unknown theme: $theme"; exit 1 ;;
+      echo "Unknown theme: $theme" >&2; exit 1 ;;
   esac
+}
 
-  local out="$output-$theme.svg"
-  [ "$bg" != "transparent" ] && out="$output-preview-$theme.svg"
+render_svg() {
+  local theme="$1" bg="$2" out="$3"
 
-  sed "s|bgcolor=\"transparent\"|bgcolor=\"$bg\"|" "$input" \
-    | envsubst "$vars" \
-    | dot -Tsvg -o "$out"
+  set_theme_vars "$theme"
+  export BG_COLOR="$bg"
+
+  envsubst "$vars" < "$input" | dot -Tsvg -o "$out"
   echo "Rendered $out"
 }
 
-render light
-render dark
+render_pair() {
+  local suffix="$1" light_bg="$2" dark_bg="$3"
+
+  render_svg light "$light_bg" "$output$suffix-light.svg"
+  render_svg dark "$dark_bg" "$output$suffix-dark.svg"
+}
 
 if [ "$preview" = 1 ]; then
-  render light "#ffffff"
-  render dark "#0d1117"
+  render_pair "-preview" "#ffffff" "#0d1117"
+else
+  render_pair "" "transparent" "transparent"
 fi
