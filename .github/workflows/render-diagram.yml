@@ -25,18 +25,34 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y graphviz
 
-      - name: Render graph.svg
-        run: dot -Ktwopi -Tsvg graph.dot -o graph.svg
+      - name: Render graph-light.svg
+        run: dot -Ktwopi -Tsvg graph.dot -o graph-light.svg
 
-      - name: Commit graph.svg if changed
+      - name: Render graph-dark.svg
         run: |
-          if [ -z "$(git status --porcelain -- graph.svg)" ]; then
-            echo "graph.svg unchanged"
+          cp graph-light.svg graph-dark.svg
+          perl -0pi -e '
+            s/#243041/#d8e2ef/g;
+            s/#9aa6b2/#475569/g;
+            s/#b6c0cc/#5b677a/g;
+            s/#f8fafc/#111827/g;
+            s/#dbeafe/#1e3a8a/g;
+            s/#2563eb/#60a5fa/g;
+            s/#eef6ff/#0f2a44/g;
+            s/#ecfdf5/#0f3a2b/g;
+            s/#fff7ed/#3a2412/g;
+            s/#f5f3ff/#2e234d/g;
+          ' graph-dark.svg
+
+      - name: Commit SVGs if changed
+        run: |
+          if [ -z "$(git status --porcelain -- graph-light.svg graph-dark.svg)" ]; then
+            echo "SVG files unchanged"
             exit 0
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add graph.svg
-          git commit -m "Render graph.svg"
+          git add graph-light.svg graph-dark.svg
+          git commit -m "Render graph SVGs"
           git push
