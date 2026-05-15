@@ -12,9 +12,9 @@ opacity) so one set of hex values reads correctly on both backgrounds.
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./graph-large-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./graph-large-light.svg">
-    <img src="./graph-large-light.svg" alt="Side projects graph (large)" width="900">
+    <source media="(prefers-color-scheme: dark)" srcset="./graph-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="./graph-light.svg">
+    <img src="./graph-light.svg" alt="Side projects graph" width="900">
   </picture>
 </p>
 
@@ -24,8 +24,8 @@ opacity) so one set of hex values reads correctly on both backgrounds.
 To add an item, edit `graph.dot` with two lines:
 
 ```
-"Web" -- "new project (idea)";
-"new project (idea)" [${IDEA_BADGE}];
+"Web" -- "new project";
+"new project" [${IDEA_BADGE}];
 ```
 
 The first line connects it to the tree; the second binds a status color.
@@ -79,18 +79,17 @@ both renders.
 
 ### Status convention
 
-A leaf or branch is named `"<title> (<status>)"` and gets a badge via:
+Status is encoded by color alone. Each node gets a badge attribute:
 
 ```
-"project name (idea)" [${IDEA_BADGE}];
+"project name" [${IDEA_BADGE}];
 ```
 
-The parenthesized suffix is a human label, not auto-detected. You apply
-both the name suffix and the badge attribute line. Status can ride on
-any node, including non-leaf branches.
+The `legend.svg` above the diagram maps colors back to status names. Status
+can ride on any node, including non-leaf branches.
 
 To add a new status: define a new atom in the script, map a role to it,
-and reference the role from `graph.dot`.
+reference the role from `graph.dot`, and add a swatch to `legend.svg`.
 
 ## Design decisions
 

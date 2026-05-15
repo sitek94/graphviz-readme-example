@@ -6,7 +6,9 @@ graph Brain {
     bgcolor="transparent",
     overlap=false,
     splines=true,
-    ranksep=2.2,
+    // ranksep as a list (twopi): inner radius, then ring increments.
+    // 1.0" from root to mid-tier, then +1.5" per ring outward.
+    ranksep="1.0 1.5",
     outputorder=edgesfirst
   ];
 
@@ -29,43 +31,108 @@ graph Brain {
   // Root.
   "Side Projects" [${SIZE_LG}, ${ROOT_BADGE}];
 
-  // Mid-tier branches (between root and leaves).
-  "Web"                          [${SIZE_MD}];
-  "CLI"                          [${SIZE_MD}];
-  "Mobile"                       [${SIZE_MD}];
+  // Mid-tier branches.
+  "Web"      [${SIZE_MD}];
+  "CLI"      [${SIZE_MD}];
+  "Mobile"   [${SIZE_MD}];
+  "Hardware" [${SIZE_MD}, ${IN_PROGRESS_BADGE}];
+  "Games"    [${SIZE_MD}, ${ARCHIVED_BADGE}];
+  "Data"     [${SIZE_MD}, ${IDEA_BADGE}];
+  "Docs"     [${SIZE_MD}];
+  "Infra"    [${SIZE_MD}];
 
-  // Status badges.
-  "blog redesign (in-progress)"  [${IN_PROGRESS_BADGE}];
-  "personal site (stable)"       [${STABLE_BADGE}];
-  "newsletter (idea)"            [${IDEA_BADGE}];
+  // Status badges (leaves and sub-branches).
+  // Web.
+  "blog redesign" [${IN_PROGRESS_BADGE}];
+  "personal site" [${STABLE_BADGE}];
+  "newsletter"    [${IDEA_BADGE}];
 
-  "git-buddy (stable)"           [${STABLE_BADGE}];
-  "todo-tui (in-progress)"       [${IN_PROGRESS_BADGE}];
-  "shell-prompt (blocked)"       [${BLOCKED_BADGE}];
+  // CLI.
+  "git-buddy"    [${STABLE_BADGE}];
+  "todo-tui"     [${IN_PROGRESS_BADGE}];
+  "shell-prompt" [${BLOCKED_BADGE}];
 
-  "habit tracker (idea)"         [${IDEA_BADGE}];
-  "expense scan (archived)"      [${ARCHIVED_BADGE}];
+  // Mobile.
+  "habit tracker" [${IDEA_BADGE}];
+  "reading log"   [${IN_PROGRESS_BADGE}];
+  "workout timer" [${STABLE_BADGE}];
 
-  "Hardware (in-progress)"       [${SIZE_MD}, ${IN_PROGRESS_BADGE}];
-  "esp32 sensor (idea)"          [${IDEA_BADGE}];
-  "keyboard build (in-progress)" [${IN_PROGRESS_BADGE}];
+  // Hardware.
+  "esp32 sensor"   [${IDEA_BADGE}];
+  "keyboard build" [${IN_PROGRESS_BADGE}];
+  "home dashboard" [${STABLE_BADGE}];
+
+  // Games.
+  "roguelike"      [${IN_PROGRESS_BADGE}];
+  "idle game"      [${IDEA_BADGE}];
+  "text adventure" [${STABLE_BADGE}];
+
+  // Data (grandchildren).
+  "scrape pipeline" [${STABLE_BADGE}];
+  "notebooks"       [${IN_PROGRESS_BADGE}];
+  "feature store"   [${BLOCKED_BADGE}];
+  "bookmarks index" [${STABLE_BADGE}];
+
+  // Docs.
+  "notes wiki"     [${STABLE_BADGE}];
+  "reading list"   [${IN_PROGRESS_BADGE}];
+  "arch decisions" [${IN_PROGRESS_BADGE}];
+
+  // Infra (grandchildren).
+  "home server"    [${STABLE_BADGE}];
+  "vps migration"  [${BLOCKED_BADGE}];
+  "backup script"  [${STABLE_BADGE}];
+  "monitoring"     [${IN_PROGRESS_BADGE}];
+  "domain renewal" [${STABLE_BADGE}];
+  "dns hardening"  [${IDEA_BADGE}];
 
   // Tree.
   "Side Projects" -- "Web";
-  "Web" -- "blog redesign (in-progress)";
-  "Web" -- "personal site (stable)";
-  "Web" -- "newsletter (idea)";
+  "Web" -- "blog redesign";
+  "Web" -- "personal site";
+  "Web" -- "newsletter";
 
   "Side Projects" -- "CLI";
-  "CLI" -- "git-buddy (stable)";
-  "CLI" -- "todo-tui (in-progress)";
-  "CLI" -- "shell-prompt (blocked)";
+  "CLI" -- "git-buddy";
+  "CLI" -- "todo-tui";
+  "CLI" -- "shell-prompt";
 
   "Side Projects" -- "Mobile";
-  "Mobile" -- "habit tracker (idea)";
-  "Mobile" -- "expense scan (archived)";
+  "Mobile" -- "habit tracker";
+  "Mobile" -- "reading log";
+  "Mobile" -- "workout timer";
 
-  "Side Projects" -- "Hardware (in-progress)";
-  "Hardware (in-progress)" -- "esp32 sensor (idea)";
-  "Hardware (in-progress)" -- "keyboard build (in-progress)";
+  "Side Projects" -- "Hardware";
+  "Hardware" -- "esp32 sensor";
+  "Hardware" -- "keyboard build";
+  "Hardware" -- "home dashboard";
+
+  "Side Projects" -- "Games";
+  "Games" -- "roguelike";
+  "Games" -- "idle game";
+  "Games" -- "text adventure";
+
+  "Side Projects" -- "Data";
+  "Data" -- "Pipelines";
+  "Pipelines" -- "scrape pipeline";
+  "Pipelines" -- "notebooks";
+  "Data" -- "Storage";
+  "Storage" -- "feature store";
+  "Storage" -- "bookmarks index";
+
+  "Side Projects" -- "Docs";
+  "Docs" -- "notes wiki";
+  "Docs" -- "reading list";
+  "Docs" -- "arch decisions";
+
+  "Side Projects" -- "Infra";
+  "Infra" -- "Servers";
+  "Servers" -- "home server";
+  "Servers" -- "vps migration";
+  "Infra" -- "Automation";
+  "Automation" -- "backup script";
+  "Automation" -- "monitoring";
+  "Infra" -- "Network";
+  "Network" -- "domain renewal";
+  "Network" -- "dns hardening";
 }
