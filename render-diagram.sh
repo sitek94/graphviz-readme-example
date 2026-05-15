@@ -88,7 +88,7 @@ atoms=(BG_COLOR EDGE_COLOR DEFAULT_BORDER DEFAULT_TEXT SIZE_LG SIZE_MD ROOT_BADG
 vars=$(printf '${%s} ' "${atoms[@]}")
 
 set_theme_vars() {
-  local theme="$1"
+  local theme="$1" bg="$2"
 
   case "$theme" in
     light)
@@ -104,13 +104,14 @@ set_theme_vars() {
     *)
       echo "Unknown theme: $theme" >&2; exit 1 ;;
   esac
+
+  export BG_COLOR="$bg"
 }
 
 render_svg() {
   local theme="$1" bg="$2" out="$3"
 
-  set_theme_vars "$theme"
-  export BG_COLOR="$bg"
+  set_theme_vars "$theme" "$bg"
 
   envsubst "$vars" < "$input" | dot -Tsvg -o "$out"
   echo "Rendered $out"
