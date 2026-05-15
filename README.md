@@ -33,7 +33,9 @@ Preview locally:
 
 ```
 brew install graphviz gettext   # macOS; Ubuntu: graphviz gettext-base
-scripts/render-diagram.sh
+scripts/render-diagram.sh                          # real SVGs (transparent bg)
+scripts/render-diagram.sh --preview                # + bg baked in for visual review
+scripts/render-diagram.sh --input other.dot        # render a different .dot file
 ```
 
 ## Layout
@@ -113,5 +115,6 @@ the render.
 
 - **Branch protection on `main`** blocks the bot's direct push. Either
   allow GitHub Actions to bypass, or use a PR-creating action.
-- **Local previews.** `graph-preview-*.svg` (gitignored) bake the page
-  background into the SVG for inspection on white vs dark.
+- **Local previews.** Run `scripts/render-diagram.sh --preview` to
+  produce `*-preview-{light,dark}.svg` with the page bg baked in. These
+  are gitignored.

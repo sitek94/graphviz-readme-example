@@ -3,6 +3,34 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
+usage() {
+  cat <<EOF
+Usage: $(basename "$0") [--input FILE] [--output PREFIX] [--preview]
+
+Renders FILE (default: graph.dot) to PREFIX-light.svg and PREFIX-dark.svg.
+PREFIX defaults to FILE's name without the .dot extension.
+
+  --preview    also render PREFIX-preview-{light,dark}.svg with the page
+               background baked in (white / #0d1117) for visual inspection.
+EOF
+}
+
+preview=0
+input="graph.dot"
+output=""
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --preview) preview=1; shift ;;
+    --input)   input="$2";  shift 2 ;;
+    --output)  output="$2"; shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *)         echo "Unknown arg: $1"; usage; exit 1 ;;
+  esac
+done
+
+[ -z "$output" ] && output="${input%.dot}"
+
 if ! command -v dot >/dev/null 2>&1; then
   echo "Missing graphviz. Install:"
   echo "  macOS:  brew install graphviz"
@@ -47,7 +75,9 @@ export ROOT_BADGE IDEA_BADGE IN_PROGRESS_BADGE STABLE_BADGE BLOCKED_BADGE ARCHIV
 vars='${EDGE_COLOR} ${DEFAULT_BORDER} ${DEFAULT_TEXT} ${SIZE_LG} ${SIZE_MD} ${ROOT_BADGE} ${IDEA_BADGE} ${IN_PROGRESS_BADGE} ${STABLE_BADGE} ${BLOCKED_BADGE} ${ARCHIVED_BADGE}'
 
 render() {
-  case "$1" in
+  local theme="$1" bg="${2:-transparent}"
+
+  case "$theme" in
     light)
       export EDGE_COLOR="#6b7280" \
              DEFAULT_BORDER="#4b5563" \
@@ -59,12 +89,22 @@ render() {
              DEFAULT_TEXT="#ffffff"
       ;;
     *)
-      echo "Unknown theme: $1"; exit 1 ;;
+      echo "Unknown theme: $theme"; exit 1 ;;
   esac
 
-  envsubst "$vars" < graph.dot | dot -Tsvg -o "graph-$1.svg"
-  echo "Rendered graph-$1.svg"
+  local out="$output-$theme.svg"
+  [ "$bg" != "transparent" ] && out="$output-preview-$theme.svg"
+
+  sed "s|bgcolor=\"transparent\"|bgcolor=\"$bg\"|" "$input" \
+    | envsubst "$vars" \
+    | dot -Tsvg -o "$out"
+  echo "Rendered $out"
 }
 
 render light
 render dark
+
+if [ "$preview" = 1 ]; then
+  render light "#ffffff"
+  render dark "#0d1117"
+fi
