@@ -17,6 +17,11 @@ if ! command -v envsubst >/dev/null 2>&1; then
   exit 1
 fi
 
+# ---------- Size atoms (visual hierarchy) ----------
+SIZE_LG='penwidth=2.2, fontsize=17'  # root
+SIZE_MD='penwidth=1.6, fontsize=15'  # mid-tier branches
+# Leaves use the default node attrs (penwidth=1.0, fontsize=13).
+
 # ---------- Color atoms ----------
 # Tailwind <color>-400 used as: fill @ 10% alpha, border @ 20-30%, text full.
 # https://tailwindcss.com/docs/colors
@@ -36,21 +41,22 @@ STABLE_BADGE="$GREEN_BADGE"
 BLOCKED_BADGE="$RED_BADGE"
 ARCHIVED_BADGE="$GRAY_BADGE"
 
+export SIZE_LG SIZE_MD
 export ROOT_BADGE IDEA_BADGE IN_PROGRESS_BADGE STABLE_BADGE BLOCKED_BADGE ARCHIVED_BADGE
 
-vars='${EDGE_COLOR} ${UNTAGGED_BORDER} ${UNTAGGED_TEXT} ${ROOT_BADGE} ${IDEA_BADGE} ${IN_PROGRESS_BADGE} ${STABLE_BADGE} ${BLOCKED_BADGE} ${ARCHIVED_BADGE}'
+vars='${EDGE_COLOR} ${DEFAULT_BORDER} ${DEFAULT_TEXT} ${SIZE_LG} ${SIZE_MD} ${ROOT_BADGE} ${IDEA_BADGE} ${IN_PROGRESS_BADGE} ${STABLE_BADGE} ${BLOCKED_BADGE} ${ARCHIVED_BADGE}'
 
 render() {
   case "$1" in
     light)
       export EDGE_COLOR="#6b7280" \
-             UNTAGGED_BORDER="#d1d5db" \
-             UNTAGGED_TEXT="#111827"
+             DEFAULT_BORDER="#4b5563" \
+             DEFAULT_TEXT="#111827"
       ;;
     dark)
       export EDGE_COLOR="#d1d5db" \
-             UNTAGGED_BORDER="#ffffff26" \
-             UNTAGGED_TEXT="#ffffff"
+             DEFAULT_BORDER="#e5e7eb" \
+             DEFAULT_TEXT="#ffffff"
       ;;
     *)
       echo "Unknown theme: $1"; exit 1 ;;

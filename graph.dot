@@ -16,9 +16,9 @@ graph Brain {
     fontname="Arial",
     fontsize=13,
     margin="0.16,0.10",
-    color="${UNTAGGED_BORDER}",
+    color="${DEFAULT_BORDER}",
     fillcolor="transparent",
-    fontcolor="${UNTAGGED_TEXT}"
+    fontcolor="${DEFAULT_TEXT}"
   ];
 
   edge [
@@ -27,7 +27,12 @@ graph Brain {
   ];
 
   // Root.
-  "Side Projects" [penwidth=2.2, fontsize=17, ${ROOT_BADGE}];
+  "Side Projects" [${SIZE_LG}, ${ROOT_BADGE}];
+
+  // Mid-tier branches (between root and leaves).
+  "Web"                          [${SIZE_MD}];
+  "CLI"                          [${SIZE_MD}];
+  "Mobile"                       [${SIZE_MD}];
 
   // Status badges.
   "blog redesign (in-progress)"  [${IN_PROGRESS_BADGE}];
@@ -41,7 +46,7 @@ graph Brain {
   "habit tracker (idea)"         [${IDEA_BADGE}];
   "expense scan (archived)"      [${ARCHIVED_BADGE}];
 
-  "Hardware (in-progress)"       [${IN_PROGRESS_BADGE}];
+  "Hardware (in-progress)"       [${SIZE_MD}, ${IN_PROGRESS_BADGE}];
   "esp32 sensor (idea)"          [${IDEA_BADGE}];
   "keyboard build (in-progress)" [${IN_PROGRESS_BADGE}];
 
