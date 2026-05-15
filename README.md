@@ -1,12 +1,11 @@
 # Graphviz README Diagram Example
 
-Minimal example of a status-colored tree diagram rendered from Graphviz
-DOT, with light/dark theme support via GitHub's `prefers-color-scheme`.
-Status colors use the "alpha badge" pattern (Tailwind `color-400` at low
-opacity) so one set of hex values reads correctly on both backgrounds.
+Light/dark Graphviz diagram for GitHub READMEs. Status colors use Tailwind
+`color-400` at low alpha so the same hex codes look right on either
+background.
 
 <p align="left">
-  <span style="font-size: 16px;">Legend</span><br>
+  <strong>Legend</strong><br>
   <img src="./legend.svg" alt="Status legend" width="320">
 </p>
 
@@ -18,55 +17,43 @@ opacity) so one set of hex values reads correctly on both backgrounds.
   </picture>
 </p>
 
-
 ## Quick start
 
-To add an item, edit `graph.dot` with two lines:
+To add an item, edit `graph.dot`:
 
 ```
 "Web" -- "new project";
 "new project" [${IDEA_BADGE}];
 ```
 
-The first line connects it to the tree; the second binds a status color.
-Available statuses: `idea`, `in-progress`, `stable`, `blocked`,
-`archived`. Push to `main` and GitHub Actions regenerates the SVGs.
+Statuses: `idea`, `in-progress`, `stable`, `blocked`, `archived`. Push to
+`main` and CI regenerates the SVGs.
 
-To preview locally:
+Preview locally:
 
 ```
 brew install graphviz gettext   # macOS; Ubuntu: graphviz gettext-base
 scripts/render-diagram.sh
 ```
 
-## Reference
+## Layout
 
-### Layout
+- `graph.dot` - diagram source; references named variables only.
+- `scripts/render-diagram.sh` - palette, sizes, themes; renders both SVGs.
+- `graph-light.svg`, `graph-dark.svg` - generated.
+- `.github/workflows/render-diagram.yml` - re-renders on push.
 
-- `graph.dot` - diagram source. References named variables only
-  (`${IDEA_BADGE}`, `${SIZE_LG}`, `${EDGE_COLOR}`). No hex codes, no
-  magic numbers.
-- `scripts/render-diagram.sh` - single source of truth for all colors
-  and sizes. Renders both SVGs.
-- `graph-light.svg`, `graph-dark.svg` - generated outputs. The
-  `<picture>` element above references both.
-- `.github/workflows/render-diagram.yml` - regenerates SVGs on push.
+## How rendering works
 
-### How rendering works
+Two layers of variables in the script:
 
-The script defines two layers of substitution variables:
+- **Atoms** (`BLUE_BADGE`, `SIZE_LG`, ...) - underlying values.
+- **Roles** (`IDEA_BADGE=$BLUE_BADGE`, ...) - which atom each role uses.
 
-- **Atoms**: the underlying values. Color atoms (`BLUE_BADGE`,
-  `YELLOW_BADGE`, ...) contain a three-attribute DOT block for one
-  Tailwind color. Size atoms (`SIZE_LG`, `SIZE_MD`) define the tier
-  hierarchy (`penwidth` and `fontsize`).
-- **Role mappings**: which atom each semantic role uses. For example,
-  `IDEA_BADGE="$BLUE_BADGE"` and `STABLE_BADGE="$GREEN_BADGE"`.
+`graph.dot` references roles. Recolor a status: change its mapping. Swap a
+Tailwind base color: edit the atom.
 
-`graph.dot` references the role variables. To recolor a status, change
-its mapping line. To swap a Tailwind base color, edit the atom.
-
-Only three values vary between light and dark themes:
+Three values vary per theme:
 
 | | Light | Dark |
 |---|---|---|
@@ -74,81 +61,57 @@ Only three values vary between light and dark themes:
 | `DEFAULT_BORDER` | gray-600 | gray-200 |
 | `DEFAULT_TEXT` | gray-900 | white |
 
-Everything else (status badges, root accent, sizes) is shared across
-both renders.
+Status badges, root accent, and sizes are shared across both renders.
 
-### Status convention
+## Status convention
 
-Status is encoded by color alone. Each node gets a badge attribute:
+Status is encoded by color. Each node gets one attribute line:
 
 ```
 "project name" [${IDEA_BADGE}];
 ```
 
-The `legend.svg` above the diagram maps colors back to status names. Status
-can ride on any node, including non-leaf branches.
+`legend.svg` is the color-to-name lookup. Status can ride on any node,
+including non-leaf branches.
 
-To add a new status: define a new atom in the script, map a role to it,
-reference the role from `graph.dot`, and add a swatch to `legend.svg`.
+To add a status: new atom in the script, role mapping, reference in
+`graph.dot`, swatch in `legend.svg`.
 
 ## Design decisions
 
-### Alpha-tinted fills, not two palettes
+**Alpha-tinted fills, not two palettes.** Fills are `color-400` at 10%
+alpha; the page background shows through. Avoids the muddy-darks problem
+of a separate dark palette.
 
-Status fills use `color-400` at 10% alpha. Because the page background
-shows through, the same hex values look correct on both light and dark
-pages. This sidesteps the usual "dark mode palette" problem where
-darkened fills become muddy and statuses lose distinguishability.
+**Two SVGs, not one.** Status colors stay identical across themes; only
+chrome (edges, borders, neutral text) varies. The `<picture>` element
+picks per `prefers-color-scheme`.
 
-### Two SVGs, not one
+**`envsubst` with an explicit allowlist.** Unknown `${X}` placeholders
+pass through verbatim instead of becoming empty strings, so a typo
+produces a loud `dot` parse error.
 
-Status colors stay identical across themes. Only chrome (edges,
-borders, neutral text) needs to differ - light pages want darker
-chrome, dark pages want lighter. Two SVGs let the chrome vary while the
-status colors stay constant. The `<picture>` element selects based on
-`prefers-color-scheme`.
+**Atom/role split.** Keeps "what the color is" separate from "what role
+uses it". Recoloring a status is one edit; remapping to a different base
+color is one edit.
 
-### envsubst with an explicit allowlist
+**Size atoms.** Three tiers (root, mid-branch, leaf) declared once in the
+script, not scattered across node declarations.
 
-The render pipeline is `envsubst <allowlist> < graph.dot | dot ...`.
-Passing the allowlist means unknown `${X}` placeholders in `graph.dot`
-are left as-is rather than silently substituted to empty strings, so a
-typo produces a loud `dot` parse error instead of a missing color.
+## CI
 
-### Atom/role split for colors and sizes
+Runs on push to `main` when `graph.dot`, the render script, or the
+workflow changes. Renders both SVGs and commits them back as
+`github-actions[bot]`.
 
-Two levels of indirection - atoms (e.g. `BLUE_BADGE`) and roles (e.g.
-`IDEA_BADGE`) - keep "what the color is" separate from "what role uses
-it". Cost: one extra line per role. Benefit: recoloring a status is one
-edit; remapping a status to a different base color is also one edit.
-
-### Visual hierarchy through size atoms
-
-Three tiers: root (`SIZE_LG`), mid-tier branches (`SIZE_MD`), leaves
-(default). Tier styling lives in one place in the script rather than
-scattered across node declarations in `graph.dot`.
-
-## CI behavior
-
-The workflow runs on push to `main` when `graph.dot`, the render
-script, or the workflow itself changes. It renders both SVGs and
-commits them back as `github-actions[bot]`.
-
-Loop prevention is belt-and-suspenders:
-
-- The `paths:` filter excludes `*.svg`, so a bot SVG commit does not
-  re-trigger the workflow.
-- The bot's commit message contains `[skip ci]` as a second signal in
-  case the paths filter ever changes.
-
-Before pushing, the workflow runs `git pull --rebase origin main` in
-case a manual commit landed during the render.
+Loop prevention: the `paths:` filter excludes `*.svg`, and the bot's
+commit message includes `[skip ci]`. Before pushing, the workflow does
+`git pull --rebase origin main` in case a manual commit landed during
+the render.
 
 ## Gotchas
 
-- **Branch protection on `main`.** A "Require pull request reviews"
-  rule blocks the bot's direct push. Either allow GitHub Actions to
-  bypass, or replace the direct commit with a PR-creating action.
-- **Local theme previews.** `graph-preview-*.svg` (gitignored) bake the
-  page background into the SVG so the diagram can be inspected on white
-  vs dark without an external viewer.
+- **Branch protection on `main`** blocks the bot's direct push. Either
+  allow GitHub Actions to bypass, or use a PR-creating action.
+- **Local previews.** `graph-preview-*.svg` (gitignored) bake the page
+  background into the SVG for inspection on white vs dark.
